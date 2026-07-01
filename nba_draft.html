@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA Draft Battle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --glass: rgba(255,255,255,0.06);
+    --glass-hover: rgba(255,255,255,0.10);
+    --glass-active: rgba(255,255,255,0.14);
+    --glass-border: rgba(255,255,255,0.08);
+    --glass-border-hover: rgba(255,255,255,0.18);
+    --text: #f0f0f5;
+    --text-secondary: rgba(255,255,255,0.55);
+    --text-dim: rgba(255,255,255,0.30);
+    --accent: #ffb347;
+    --accent-glow: rgba(255,179,71,0.12);
+    --green: #4cd964;
+    --red: #ff4757;
+    --blue: #5b8fff;
+    --blue-glow: rgba(91,143,255,0.15);
+    --red-glow: rgba(255,71,87,0.15);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-lg: 16px;
+    --radius-xl: 18px;
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --ease: cubic-bezier(0.65, 0, 0.35, 1);
+    --shadow: 0 4px 20px rgba(0,0,0,0.15);
+    --shadow-hover: 0 8px 32px rgba(0,0,0,0.20);
+  }
+
+  html { -webkit-font-smoothing: antialiased; }
+
+  body {
+    font-family: var(--font);
+    background: #08080e;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: -1;
+    background-image: url('https://img0.baidu.com/it/u=4137417186,1585268555&fm=253&fmt=auto&app=138&f=JPEG?w=889&h=500');
+    background-size: cover;
+    background-position: center 30%;
+    background-repeat: no-repeat;
+    opacity: 0.18;
+  }
+  .app { max-width: 1120px; margin: 0 auto; padding: 28px 24px; position: relative; }
+  .header { text-align: center; padding: 28px 0 24px; }
+  .header-logo { display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+  .header-logo img { height: 36px; width: auto; filter: drop-shadow(0 0 16px rgba(255,255,255,0.06)); }
+  .header h1 {
+    font-size: 2.8rem; font-weight: 900; letter-spacing: -1.5px;
+    background: linear-gradient(135deg, #ffffff 0%, #ffb347 45%, #ff6b8a 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1.05;
+  }
+  .header .sub { font-size: 0.75rem; font-weight: 600; color: var(--text-dim); letter-spacing: 6px; text-transform: uppercase; margin-top: 10px; }
+  .header .byline { font-size: 0.6rem; font-weight: 400; color: var(--text-dim); letter-spacing: 2px; margin-top: 4px; opacity: 0.6; }
+  .nav-menu { position: absolute; top: 20px; right: 24px; display: flex; gap: 6px; z-index: 10; }
+  .nav-menu a {
+    font-size: 0.6rem; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; text-decoration: none;
+    padding: 6px 14px; border-radius: 8px;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    color: var(--text-secondary); transition: all 0.2s var(--ease);
+    backdrop-filter: blur(12px);
+  }
+  .nav-menu a:hover { background: var(--glass-hover); color: var(--text); border-color: var(--glass-border-hover); }
+  .nav-menu a.active { background: var(--accent-glow); color: var(--accent); border-color: rgba(255,179,71,0.15); }
+  .status { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 24px; margin-bottom: 24px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); flex-wrap: wrap; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: var(--shadow); }
+  .status__phase { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1.5px; }
+  .status__turn { font-size: 0.85rem; font-weight: 700; padding: 4px 18px; border-radius: 999px; transition: all 0.3s var(--ease); text-transform: uppercase; letter-spacing: 0.5px; }
+  .status__turn.p1 { background: var(--blue); color: #fff; }
+  .status__turn.p2 { background: var(--red); color: #fff; }
+  .status__turn.n { background: var(--glass); }
+  .status__pos { font-size: 0.9rem; font-weight: 700; color: var(--accent); background: rgba(255,179,71,0.08); padding: 4px 14px; border-radius: var(--radius-sm); border: 1px solid rgba(255,179,71,0.12); }
+  .rosters { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+  .roster { background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: 20px; min-height: 200px; transition: all 0.4s var(--ease); position: relative; overflow: hidden; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: var(--shadow); }
+  .roster::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; opacity: 0; transition: opacity 0.5s var(--ease); }
+  .roster.p1::before { background: linear-gradient(90deg, var(--blue), transparent); }
+  .roster.p2::before { background: linear-gradient(90deg, var(--red), transparent); }
+  .roster.active-draft { border-color: rgba(45,123,255,0.12); }
+  .roster.active-draft::before { opacity: 1; }
+  .roster.p2.active-draft { border-color: rgba(255,51,85,0.12); }
+  .roster__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .roster__title { font-size: 1rem; font-weight: 700; letter-spacing: 0.3px; }
+  .roster.p1 .roster__title { color: var(--blue); }
+  .roster.p2 .roster__title { color: var(--red); }
+  .roster__count { font-size: 0.75rem; font-weight: 600; color: var(--text-dim); background: var(--glass-border); padding: 2px 12px; border-radius: 999px; }
+  .slot { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: var(--radius-sm); min-height: 38px; }
+  .slot__pos { font-size: 0.8rem; font-weight: 700; color: var(--accent); min-width: 26px; }
+  .slot__head { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+  .slot__head.hide { display: none; }
+  .slot__name { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .slot__team { font-size: 0.65rem; color: var(--text-dim); font-weight: 500; display: flex; align-items: center; gap: 3px; }
+  .slot__team .tlogo { width: 14px; height: 14px; }
+  .slot__rating { margin-left: auto; font-size: 0.9rem; font-weight: 700; color: var(--accent); min-width: 22px; text-align: right; }
+  .slot.empty { color: var(--text-dim); font-size: 0.8rem; font-style: italic; opacity: 0.4; }
+  .section-title { text-align: center; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 3px; margin-bottom: 14px; }
+
+  .boxes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 28px; }
+  .box {
+    position: relative;
+    background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: var(--shadow);
+    border: 1px solid var(--glass-border); border-radius: var(--radius-xl);
+    padding: 18px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; cursor: pointer; user-select: none;
+    transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+    min-height: 130px; gap: 3px;
+    transform: perspective(800px) rotateX(0) rotateY(0); will-change: transform;
+  }
+  .box::after { content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity 0.4s; background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,0.06), transparent 60%); pointer-events: none; }
+  .box:hover:not(.off)::after { opacity: 1; }
+  .box:hover:not(.off) { background: rgba(255,255,255,0.09); border-color: var(--glass-border-hover); box-shadow: 0 8px 40px rgba(255,255,255,0.06), var(--shadow-hover); }
+  .box:active:not(.off) { transform: perspective(600px) rotateX(0) rotateY(0) scale(0.96); }
+  .box.off { cursor: not-allowed; opacity: 0.12; filter: grayscale(0.8); }
+  .box .nba-logo { width: 32px; height: 32px; opacity: 0.3; }
+  .box.b1 { border-color: rgba(255,215,0,0.35); } .box.b1:hover:not(.off) { border-color: #ffd700; box-shadow: 0 8px 40px rgba(255,215,0,0.12), var(--shadow-hover); }
+  .box.b2 { border-color: rgba(255,71,87,0.35); } .box.b2:hover:not(.off) { border-color: #ff4757; box-shadow: 0 8px 40px rgba(255,71,87,0.12), var(--shadow-hover); }
+  .box.b3 { border-color: rgba(46,213,115,0.35); } .box.b3:hover:not(.off) { border-color: #2ed573; box-shadow: 0 8px 40px rgba(46,213,115,0.12), var(--shadow-hover); }
+  .box.b4 { border-color: rgba(30,144,255,0.35); } .box.b4:hover:not(.off) { border-color: #1e90ff; box-shadow: 0 8px 40px rgba(30,144,255,0.12), var(--shadow-hover); }
+  .box.b5 { border-color: rgba(168,85,247,0.35); } .box.b5:hover:not(.off) { border-color: #a855f7; box-shadow: 0 8px 40px rgba(168,85,247,0.12), var(--shadow-hover); }
+  .box.b6 { border-color: rgba(255,107,157,0.35); } .box.b6:hover:not(.off) { border-color: #ff6b9d; box-shadow: 0 8px 40px rgba(255,107,157,0.12), var(--shadow-hover); }
+  .box__name { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.3px; }
+  .box__remain { font-size: 0.7rem; font-weight: 600; color: var(--text-dim); margin-top: 4px; background: rgba(255,255,255,0.03); padding: 2px 10px; border-radius: 999px; }
+  .box__used { position: absolute; top: 8px; right: 10px; font-size: 0.55rem; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); z-index: 999; justify-content: center; align-items: center; perspective: 1300px; }
+  .modal-overlay.on { display: flex; }
+  .flip-card { width: 400px; height: 520px; animation: cardFloat 0.5s var(--ease); }
+  @keyframes cardFloat { 0% { opacity:0; transform:scale(0.9) translateY(24px); } 100% { opacity:1; transform:scale(1) translateY(0); } }
+  .flip-card-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 1s cubic-bezier(0.4,0,0.2,1); }
+  .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+  .flip-card-front, .flip-card-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 20px; overflow: hidden; }
+  .flip-card-front {
+    background: linear-gradient(160deg, #1a1a30 0%, #0e0e18 100%); border: 1px solid rgba(255,255,255,0.06);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+  }
+  .flip-card-front::before { content: ''; position: absolute; inset: -80%; width: 260%; height: 260%; background: conic-gradient(from 0deg, transparent, rgba(255,179,71,0.03), transparent 25%); animation: glowSpin 7s linear infinite; pointer-events: none; }
+  @keyframes glowSpin { 0% { transform:rotate(0); } 100% { transform:rotate(360deg); } }
+  .flip-card-front > * { position: relative; z-index: 1; }
+  .front-logo { width: 100px; height: 100px; opacity: 0.15; }
+  .front-label { font-size: 0.7rem; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 4px; margin-top: 4px; }
+  .front-number { font-size: 3rem; font-weight: 200; color: rgba(255,255,255,0.06); letter-spacing: 4px; }
+  .front-shine { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; overflow: hidden; }
+  .front-shine::after { content: ''; position: absolute; top: -100%; left: -100%; width: 300%; height: 300%; background: linear-gradient(45deg, transparent 35%, rgba(255,255,255,0.03) 40%, transparent 45%); animation: packSweep 3s ease-in-out infinite; }
+  @keyframes packSweep { 0% { transform:translateX(-60%) translateY(-60%) rotate(35deg); } 100% { transform:translateX(60%) translateY(60%) rotate(35deg); } }
+  .front-tap { position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%); font-size: 0.65rem; font-weight: 500; color: rgba(255,255,255,0.2); letter-spacing: 3px; text-transform: uppercase; z-index: 1; animation: tapBlink 1.8s ease-in-out infinite; }
+  @keyframes tapBlink { 0%,100% { opacity:0.2; } 50% { opacity:0.5; } }
+
+  .flip-card-back {
+    background: linear-gradient(160deg, #18182a 0%, #0c0c16 100%); border: 1px solid rgba(255,255,255,0.06);
+    transform: rotateY(180deg); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 36px; gap: 2px;
+  }
+  .flip-card-back::before { content: ''; position: absolute; inset: -80%; width: 260%; height: 260%; background: conic-gradient(from 90deg, transparent, rgba(255,179,71,0.02), transparent 25%); animation: glowSpin 10s linear infinite reverse; pointer-events: none; }
+  .flip-card-back > * { position: relative; z-index: 1; }
+  .card-headshot { width: 120px; height: 88px; border-radius: 8px; object-fit: cover; margin-bottom: 8px; background: rgba(255,255,255,0.03); }
+  .card-headshot.hide { display: none; }
+  .card-badge { font-size: 0.6rem; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 3px; margin-bottom: 2px; }
+  .card-stars { font-size: 1.1rem; letter-spacing: 4px; margin-bottom: 2px; }
+  .card-name { font-size: 2rem; font-weight: 800; line-height: 1.15; text-align: center; margin-bottom: 2px; }
+  .card-rating { font-size: 3.6rem; font-weight: 900; line-height: 1; margin: 4px 0; text-shadow: 0 0 40px var(--r-color), 0 0 80px var(--r-glow); }
+  .card-pos { font-size: 0.85rem; font-weight: 500; color: var(--text-secondary); margin-bottom: 2px; }
+  .card-team { font-size: 0.8rem; font-weight: 500; color: var(--text-dim); display: flex; align-items: center; gap: 6px; margin-bottom: 16px; }
+  .card-team .tlogo { width: 20px; height: 20px; }
+  .card-watermark { position: absolute; bottom: -10px; right: -10px; width: 140px; height: 140px; opacity: 0.035; pointer-events: none; z-index: 0; }
+  .card-watermark .p-fill { fill: #ffffff; }
+  .card-btn { font-size: 0.8rem; font-weight: 600; height: 42px; padding: 0 36px; border: none; border-radius: 12px; cursor: pointer; background: linear-gradient(135deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04)); color: var(--text); border: 1px solid rgba(255,255,255,0.12); transition: all 0.2s var(--ease); letter-spacing: 0.5px; text-transform: uppercase; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 2px 12px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.06); }
+  .card-btn:hover { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.25); box-shadow: 0 4px 20px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1); transform: translateY(-1px); }
+
+  .trade-panel { display: none; margin-bottom: 24px; }
+  .trade-panel.on { display: block; }
+  .trade-inner { background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: 24px; text-align: center; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: var(--shadow); }
+  .trade-title { font-size: 1rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 16px; }
+  .trade-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .tc { background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 16px; transition: all 0.2s; }
+  .tc:hover { background: rgba(255,255,255,0.06); border-color: var(--glass-border-hover); }
+  .tc__head { width: 60px; height: 44px; border-radius: 6px; object-fit: cover; margin-bottom: 4px; background: rgba(255,255,255,0.03); }
+  .tc__head.hide { display: none; }
+  .tc__label { font-size: 0.65rem; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
+  .tc__name { font-size: 1.1rem; font-weight: 700; }
+  .tc__team { font-size: 0.75rem; color: var(--text-dim); margin-top: 2px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .tc__team .tlogo { width: 16px; height: 16px; }
+  .tc__rating { font-size: 1.6rem; font-weight: 900; margin-top: 6px; }
+  .trade-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .trade-btns .btn { font-size: 0.85rem; font-weight: 600; height: 40px; padding: 0 24px; border-radius: var(--radius-sm); border: none; cursor: pointer; transition: all 0.2s var(--ease); letter-spacing: 0.3px; text-transform: uppercase; }
+  .btn.keep { background: rgba(48,209,88,0.1); color: var(--green); border: 1px solid rgba(48,209,88,0.15); }
+  .btn.keep:hover { background: rgba(48,209,88,0.18); }
+  .btn.trd { background: rgba(255,51,85,0.1); color: var(--red); border: 1px solid rgba(255,51,85,0.15); }
+  .btn.trd:hover:not(:disabled) { background: rgba(255,51,85,0.18); }
+  .btn.trd:disabled { opacity: 0.3; cursor: not-allowed; }
+  .trade-btns .done-msg { font-size: 0.8rem; color: var(--text-dim); padding: 10px; }
+  .next-area { text-align: center; margin-bottom: 24px; }
+  .btn-next { font-size: 0.8rem; font-weight: 600; height: 42px; padding: 0 36px; border: none; border-radius: 12px; cursor: pointer; background: linear-gradient(135deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04)); color: var(--text); border: 1px solid rgba(255,255,255,0.12); transition: all 0.2s var(--ease); letter-spacing: 0.5px; text-transform: uppercase; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 2px 12px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.06); }
+  .btn-next:hover { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.25); box-shadow: 0 4px 20px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1); transform: translateY(-1px); }
+  .result { display: none; padding: 16px 0; }
+  .result.on { display: block; }
+  .result-title { font-size: 1.8rem; font-weight: 800; text-align: center; margin-bottom: 24px; text-transform: uppercase; letter-spacing: 2px; color: var(--text); }
+  .r-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .rt { background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: 24px; text-align: center; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: var(--shadow); }
+  .rt.p1 { border-top: 2px solid var(--blue); }
+  .rt.p2 { border-top: 2px solid var(--red); }
+  .rt h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+  .rt .ovr { font-size: 2.6rem; font-weight: 900; margin: 8px 0; }
+  .rt .avg { font-size: 0.8rem; color: var(--text-dim); margin-bottom: 12px; }
+  .rt .rp { display: flex; justify-content: space-between; padding: 6px 12px; font-size: 0.85rem; border-radius: var(--radius-sm); margin-bottom: 4px; background: rgba(255,255,255,0.02); }
+  .win-badge { display: inline-block; font-size: 0.85rem; font-weight: 700; padding: 6px 24px; border-radius: 999px; margin-top: 12px; text-transform: uppercase; letter-spacing: 1px; }
+  .win-badge.p1w { background: var(--blue); color: #fff; }
+  .win-badge.p2w { background: var(--red); color: #fff; }
+  .win-badge.drw { background: var(--glass-border); color: var(--text-secondary); }
+  .btn-rs { display: block; margin: 0 auto; font-size: 0.85rem; font-weight: 600; height: 42px; padding: 0 28px; border: 1px solid var(--glass-border-hover); border-radius: var(--radius-sm); cursor: pointer; background: var(--glass); color: var(--text); transition: all 0.2s var(--ease); letter-spacing: 0.3px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: var(--shadow); }
+  .btn-rs:hover { background: var(--glass-hover); border-color: var(--text-dim); }
+  .head-fallback { width: 28px; height: 28px; border-radius: 50%; background: var(--glass-border); flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 0.65rem; color: var(--text-dim); }
+  .head-fallback.hide { display: none; }
+  @media (max-width: 960px) { .boxes { grid-template-columns: repeat(3, 1fr); } .box { min-height: 110px; } }
+  @media (max-width: 700px) {
+    .rosters { grid-template-columns: 1fr; gap: 12px; }
+    .header h1 { font-size: 2rem; }
+    .trade-cards { grid-template-columns: 1fr; }
+    .r-teams { grid-template-columns: 1fr; }
+    .flip-card { width: 320px; height: 440px; }
+    .card-name { font-size: 1.5rem; }
+    .card-rating { font-size: 2.8rem; }
+    .card-headshot { width: 90px; height: 66px; }
+    .flip-card-back { padding: 24px 20px; }
+    .front-logo { width: 70px; height: 70px; }
+  }
+  @media (max-width: 600px) { .app { padding: 16px 12px; } .boxes { grid-template-columns: repeat(3, 1fr); gap: 8px; } .box { min-height: 90px; padding: 12px 6px; } }
+  @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:0.01ms!important; transition-duration:0.01ms!important; } }
+
+  /* ==============================
+     FINALE — 3-Stage Showdown
+     ============================== */
+  .finale-overlay {
+    position: fixed; inset: 0; z-index: 900;
+    background: rgba(0,0,0,0.92); backdrop-filter: blur(24px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .finale-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; max-width: 900px; width: 100%; }
+
+  /* Stage 1 — Intro */
+  .finale-intro-text { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .fi-label {
+    font-size: 3.5rem; font-weight: 900; letter-spacing: 8px; text-transform: uppercase;
+    background: linear-gradient(135deg, #ffb347, #ff6b8a, #5b8fff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: finalePulse 2s ease-in-out infinite;
+  }
+  @keyframes finalePulse { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.3); } }
+  .fi-sub { font-size: 0.85rem; font-weight: 500; color: var(--text-secondary); letter-spacing: 6px; text-transform: uppercase; }
+  .fi-tap { font-size: 0.7rem; color: var(--text-dim); letter-spacing: 3px; text-transform: uppercase; margin-top: 12px; animation: tapBlink 1.8s ease-in-out infinite; }
+
+  /* Stage 2 — Side by side */
+  .finale-stage#finaleStage2 { flex-direction: row; gap: 20px; align-items: stretch; }
+  @keyframes fadeUp { 0% { opacity:0; transform:translateY(30px); } 100% { opacity:1; transform:translateY(0); } }
+  .finale-team { flex: 1; background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: 24px 20px; backdrop-filter: blur(16px); box-shadow: var(--shadow); }
+  .ft-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .ft-name { font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; }
+  .ft-ovr { font-size: 2rem; font-weight: 900; }
+  .ft-player { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-radius: var(--radius-sm); margin-bottom: 2px; }
+  .ft-player:nth-child(odd) { background: rgba(255,255,255,0.03); }
+  .ft-p-avatar { position: relative; width: 34px; height: 34px; }
+  .ft-head { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: var(--glass); }
+  .ft-head-fallback { width: 34px; height: 34px; border-radius: 50%; background: var(--glass); display: none; align-items: center; justify-content: center; font-size: 0.7rem; color: var(--text-dim); position: absolute; inset: 0; }
+  .ft-p-info { flex: 1; text-align: left; }
+  .ft-p-name { font-size: 0.85rem; font-weight: 600; }
+  .ft-p-pos { font-size: 0.65rem; color: var(--text-dim); }
+  .ft-p-rating { font-size: 1.1rem; font-weight: 800; min-width: 28px; text-align: right; }
+
+  .finale-vs { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 60px; }
+  .vs-text {
+    font-size: 1.2rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--text-dim);
+    animation: vsGlow 1.5s ease-in-out infinite;
+  }
+  @keyframes vsGlow { 0%,100% { opacity:0.4; } 50% { opacity:1; color:var(--accent); } }
+
+  .finale-next {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    font-size: 0.9rem; font-weight: 600; height: 46px; padding: 0 40px; border: none;
+    border-radius: 14px; cursor: pointer;
+    background: var(--glass); color: var(--text);
+    border: 1px solid var(--glass-border); letter-spacing: 1px; text-transform: uppercase;
+    backdrop-filter: blur(12px); box-shadow: var(--shadow);
+    transition: all 0.2s var(--ease);
+  }
+  .finale-next:hover { background: var(--glass-hover); border-color: var(--glass-border-hover); }
+
+  /* Stage 3 — Champion */
+  .finale-stage#finaleStage3 { gap: 12px; }
+  @keyframes championReveal { 0% { opacity:0; transform:scale(0.8); } 100% { opacity:1; transform:scale(1); } }
+  .champion-crown { font-size: 5rem; animation: crownBounce 1s var(--ease); }
+  @keyframes crownBounce { 0% { transform:scale(0) rotate(-20deg); } 60% { transform:scale(1.3) rotate(5deg); } 100% { transform:scale(1) rotate(0); } }
+  .champion-title { font-size: 3rem; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; }
+  .champion-sub { font-size: 0.85rem; color: var(--text-secondary); letter-spacing: 2px; }
+  .champion-roster { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 360px; margin-top: 12px; }
+  .champ-player { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: var(--radius-sm); background: rgba(255,255,255,0.03); }
+  .champ-pos { font-size: 0.7rem; font-weight: 700; color: var(--accent); min-width: 24px; }
+  .champ-name { font-size: 0.85rem; font-weight: 600; flex: 1; }
+  .champ-rating { font-size: 1rem; font-weight: 800; min-width: 24px; text-align: right; }
+
+  .finale-restart {
+    font-size: 0.85rem; font-weight: 600; height: 44px; padding: 0 32px; border: none;
+    border-radius: 14px; cursor: pointer; margin-top: 20px;
+    background: var(--glass-hover); color: var(--text);
+    border: 1px solid var(--glass-border-hover); letter-spacing: 0.5px;
+    backdrop-filter: blur(12px); box-shadow: var(--shadow);
+    transition: all 0.2s var(--ease);
+  }
+  .finale-restart:hover { background: var(--glass); border-color: var(--text-dim); }
+
+  @media (max-width: 700px) {
+    .finale-stage#finaleStage2 { flex-direction: column; }
+    .finale-vs { width: auto; padding: 8px 0; }
+    .fi-label { font-size: 2rem; }
+    .champion-title { font-size: 2rem; }
+    .champion-crown { font-size: 3.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <div class="header">
+    <div class="header-logo"><img src="https://cdn.nba.com/logos/nba/nba-logoman-75.svg" alt="NBA" onerror="this.style.display='none'"></div>
+    <h1>NBA DRAFT</h1>
+    <div class="sub">2&#8209;Player · Hot Seat</div>
+    <div class="byline">by Hanson Zhou</div>
+  </div>
+  <div class="status">
+    <span class="status__phase" id="sPhase">Draft Phase</span>
+    <span class="status__turn n" id="sTurn">Standby</span>
+    <span class="status__pos" id="sPos">PG</span>
+  </div>
+  <div class="rosters">
+    <div class="roster p1" id="roster1">
+      <div class="roster__head"><span class="roster__title">Player 1</span><span class="roster__count" id="c1">0 / 5</span></div>
+      <div id="r1"></div>
+    </div>
+    <div class="roster p2" id="roster2">
+      <div class="roster__head"><span class="roster__title">Player 2</span><span class="roster__count" id="c2">0 / 5</span></div>
+      <div id="r2"></div>
+    </div>
+  </div>
+  <div class="section-title" id="secTitle">Choose a box</div>
+  <div class="boxes" id="boxes"></div>
+  <div class="trade-panel" id="tradePanel">
+    <div class="trade-inner">
+      <div class="trade-title" id="tradeTitle">Trade Phase</div>
+      <div class="trade-cards" id="tradeCards"></div>
+      <div class="trade-btns" id="tradeBtns"></div>
+    </div>
+  </div>
+  <div class="next-area" id="nextArea"></div>
+  <div class="result" id="result">
+    <div class="result-title">Game Over</div>
+    <div class="r-teams" id="rTeams"></div>
+    <button class="btn-rs" onclick="initGame()">Play Again</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="flip-card" id="flipCard">
+    <div class="flip-card-inner">
+      <div class="flip-card-front" id="cardFront">
+        <div class="front-shine"></div>
+        <img class="front-logo" src="https://cdn.nba.com/logos/nba/nba-logoman-75.svg" alt="NBA" onerror="this.style.display='none'">
+        <div class="front-label" id="frontLabel">Box 1</div>
+        <div class="front-number">?</div>
+        <div class="front-tap">Tap to reveal</div>
+      </div>
+      <div class="flip-card-back">
+        <img class="card-watermark" src="https://cdn.nba.com/logos/nba/nba-logoman-75.svg" alt="" onerror="this.style.display='none'">
+        <img class="card-headshot" id="mHeadshot" src="" alt="" onerror="this.classList.add('hide')">
+        <div class="card-badge" id="mLabel">Player 1</div>
+        <div class="card-stars" id="mStars">★★★★★</div>
+        <div class="card-name" id="mName">—</div>
+        <div class="card-rating" id="mRating" style="--r-color:rgba(255,179,71,0.5);--r-glow:rgba(255,179,71,0.08)">99</div>
+        <div class="card-pos" id="mPos">PG · Point Guard</div>
+        <div class="card-team" id="mTeam"><img class="tlogo" src="" alt="" onerror="this.style.display='none'"> <span id="mTeamName">Lakers</span></div>
+        <button class="card-btn" id="mBtn">Collect</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== NBA CDN RESOURCES =====
+// Headshot: https://cdn.nba.com/headshots/nba/latest/260x190/{pid}.png
+// Team logo: https://cdn.nba.com/logos/nba/{tid}/global/L/logo.svg
+// NBA logo:  https://cdn.nba.com/logos/nba/nba-logoman-75.svg
+
+var TEAM_IDS = {
+  'Warriors': 1610612744, 'Mavericks': 1610612742, 'Thunder': 1610612760,
+  'Knicks': 1610612752, 'Suns': 1610612756, 'Timberwolves': 1610612750,
+  'Cavaliers': 1610612739, 'Celtics': 1610612738, 'Bucks': 1610612749,
+  'Nuggets': 1610612743, '76ers': 1610612755, 'Spurs': 1610612759,
+  'Magic': 1610612753, 'Lakers': 1610612747, 'Grizzlies': 1610612763,
+  'Hawks': 1610612737, 'Kings': 1610612758, 'Bulls': 1610612741,
+  'Clippers': 1610612746, 'Heat': 1610612748, 'Pelicans': 1610612740,
+  'Raptors': 1610612761, 'Pacers': 1610612754, 'Jazz': 1610612762,
+  'Rockets': 1610612745, 'Wizards': 1610612764, 'Blazers': 1610612757,
+  'Pistons': 1610612765, 'Hornets': 1610612766, 'Nets': 1610612751,
+};
+
+var PLAYER_IDS = {
+  "Stephen Curry": 201939,"Luka Doncic": 1629029,"Shai Gilgeous-Alexander": 1628983,
+  "Jalen Brunson": 1628973,"Devin Booker": 1626164,"Anthony Edwards": 1630162,
+  "Donovan Mitchell": 1628378,"Jayson Tatum": 1628369,"Kevin Durant": 201142,
+  "Giannis Antetokounmpo": 203507,"Nikola Jokic": 203999,"Joel Embiid": 203954,
+  "Victor Wembanyama": 1641705,"Kyrie Irving": 202681,"Jaylen Brown": 1627759,
+  "Paolo Banchero": 1631094,"Chet Holmgren": 1631096,"LeBron James": 2544,
+  "Damian Lillard": 203081,"Ja Morant": 1629630,"Trae Young": 1629027,
+  "DeAaron Fox": 1628368,"Bradley Beal": 203078,"Zach LaVine": 203897,
+  "Paul George": 202331,"Jimmy Butler": 202710,"Kawhi Leonard": 202695,
+  "Anthony Davis": 203076,"Karl-Anthony Towns": 1626157,"Domantas Sabonis": 1627734,
+  "Bam Adebayo": 1628389,"Kristaps Porzingis": 204001,"Darius Garland": 1629636,
+  "CJ McCollum": 203468,"Jamal Murray": 1627750,"LaMelo Ball": 1630163,
+  "Jrue Holiday": 201950,"Tyler Herro": 1629639,"Anfernee Simons": 1629014,
+  "Brandon Ingram": 1627742,"Scottie Barnes": 1630567,"Zion Williamson": 1629627,
+  "Pascal Siakam": 1627783,"Evan Mobley": 1630596,"Jaren Jackson Jr.": 1628991,
+  "Alperen Sengun": 1630578,"Jarrett Allen": 1628386,"Myles Turner": 1626167,
+  "Rudy Gobert": 203497,"DeMar DeRozan": 201942,"Cade Cunningham": 1630595,
+  "Tyrese Maxey": 1630178,"Fred VanVleet": 1627832,"Jaden Ivey": 1631093,
+  "Norman Powell": 1626181,"Mikal Bridges": 1628969,"Franz Wagner": 1630532,
+  "Trey Murphy III": 1630530,"Jalen Johnson": 1630552,"Lauri Markkanen": 1628374,
+  "Julius Randle": 203944,"Nic Claxton": 1629651,"Ivica Zubac": 1627826,
+  "Brook Lopez": 201572,"Clint Capela": 203991,"Derrick White": 1628401,
+  "Herbert Jones": 1630529,"Walker Kessler": 1631117,"Marcus Smart": 203935,
+  "Mike Conley": 201144,"Alex Caruso": 1627936,"Josh Hart": 1628404,
+  "Dillon Brooks": 1628415,"Bruce Brown": 1628971,"Jaden McDaniels": 1630183,
+  "DeAndre Hunter": 1629631,"Kyle Kuzma": 1628398,"Draymond Green": 203110,
+  "Robert Williams III": 1629057,"Mitchell Robinson": 1629011,"Isaiah Hartenstein": 1628392,
+  "Jakob Poeltl": 1627751,"Larry Nance Jr.": 1626204,"Matisse Thybulle": 1629680,
+  "Bogdan Bogdanovic": 203992,"Scoot Henderson": 1630703,"Keyonte George": 1641718,
+  "Brandon Miller": 1641706,"Bennedict Mathurin": 1631097,"Shaedon Sharpe": 1631101,
+  "Keegan Murray": 1631099,"Ausar Thompson": 1641709,"Amen Thompson": 1641708,
+  "Jabari Smith Jr.": 1631095,"GG Jackson": 1641713,"Dereck Lively II": 1641726,
+  "Jalen Duren": 1631105,"Onyeka Okongwu": 1630168,"Jaime Jaquez Jr.": 1631170,
+  "Gradey Dick": 1641711,"Brandin Podziemski": 1641764,
+};
+
+// ===== CDN helpers =====
+function headshotUrl(pid) { return 'https://cdn.nba.com/headshots/nba/latest/260x190/' + pid + '.png'; }
+function teamLogoUrl(tid) { return 'https://cdn.nba.com/logos/nba/' + tid + '/global/L/logo.svg'; }
+function getTeamId(teamName) { return TEAM_IDS[teamName] || 0; }
+function getPlayerId(playerName) { return PLAYER_IDS[playerName] || 0; }
+
+// ===== 3D TILT (per-card, resets previous) =====
+var tiltPrev = null;
+document.addEventListener('mousemove', function(e) {
+  var c = e.target.closest('.box');
+  if (tiltPrev && tiltPrev !== c && tiltPrev.classList) {
+    tiltPrev.style.transform = '';
+    tiltPrev = null;
+  }
+  if (!c || c.classList.contains('off')) return;
+  var r = c.getBoundingClientRect();
+  var x = (e.clientX - r.left) / r.width - 0.5;
+  var y = (e.clientY - r.top) / r.height - 0.5;
+  c.style.transform = 'perspective(600px) rotateX(' + (y * -30) + 'deg) rotateY(' + (x * 30) + 'deg) scale(1.12) rotateZ(' + (x * y * 4) + 'deg)';
+  c.style.setProperty('--mx', ((x+0.5)*100)+'%');
+  c.style.setProperty('--my', ((y+0.5)*100)+'%');
+  tiltPrev = c;
+});
+
+// ===== DATA =====
+var POS = ['PG','SG','SF','PF','C'];
+var POSN = { PG:'Point Guard', SG:'Shooting Guard', SF:'Small Forward', PF:'Power Forward', C:'Center' };
+
+// Each player now has pid (NBA API ID) and tid (team ID)
+function makePlayer(n, t, p, r) { return { n:n, t:t, p:p, r:r, pid:getPlayerId(n), tid:getTeamId(t) }; }
+
+var POOLS = {
+  1: [
+    makePlayer('Stephen Curry','Warriors','PG',96),makePlayer('Luka Doncic','Mavericks','PG',96),
+    makePlayer('Shai Gilgeous-Alexander','Thunder','PG',95),makePlayer('Jalen Brunson','Knicks','PG',92),
+    makePlayer('Devin Booker','Suns','SG',94),makePlayer('Anthony Edwards','Timberwolves','SG',93),
+    makePlayer('Donovan Mitchell','Cavaliers','SG',92),makePlayer('Jayson Tatum','Celtics','SF',95),
+    makePlayer('Kevin Durant','Suns','SF',95),makePlayer('Giannis Antetokounmpo','Bucks','PF',98),
+    makePlayer('Nikola Jokic','Nuggets','C',98),makePlayer('Joel Embiid','76ers','C',96),
+    makePlayer('Victor Wembanyama','Spurs','C',93),makePlayer('Kyrie Irving','Mavericks','PG',93),
+    makePlayer('Jaylen Brown','Celtics','SG',91),makePlayer('Paolo Banchero','Magic','SF',89),
+    makePlayer('Chet Holmgren','Thunder','PF',87),
+  ],
+  2: [
+    makePlayer('LeBron James','Lakers','SF',96),makePlayer('Damian Lillard','Bucks','PG',93),
+    makePlayer('Ja Morant','Grizzlies','PG',92),makePlayer('Trae Young','Hawks','PG',91),
+    makePlayer('DeAaron Fox','Kings','PG',91),makePlayer('Bradley Beal','Suns','SG',88),
+    makePlayer('Zach LaVine','Bulls','SG',88),makePlayer('Paul George','Clippers','SF',92),
+    makePlayer('Jimmy Butler','Heat','SF',92),makePlayer('Kawhi Leonard','Clippers','SF',94),
+    makePlayer('Anthony Davis','Lakers','PF',94),makePlayer('Karl-Anthony Towns','Knicks','C',89),
+    makePlayer('Domantas Sabonis','Kings','C',89),makePlayer('Bam Adebayo','Heat','C',88),
+    makePlayer('Kristaps Porzingis','Celtics','C',87),makePlayer('Darius Garland','Cavaliers','PG',88),
+    makePlayer('CJ McCollum','Pelicans','SG',86),
+  ],
+  3: [
+    makePlayer('Jamal Murray','Nuggets','PG',90),makePlayer('LaMelo Ball','Hornets','PG',87),
+    makePlayer('Jrue Holiday','Celtics','PG',88),makePlayer('Tyler Herro','Heat','SG',87),
+    makePlayer('Anfernee Simons','Blazers','SG',85),makePlayer('Brandon Ingram','Pelicans','SF',88),
+    makePlayer('Scottie Barnes','Raptors','SF',86),makePlayer('Zion Williamson','Pelicans','PF',90),
+    makePlayer('Pascal Siakam','Pacers','PF',88),makePlayer('Evan Mobley','Cavaliers','PF',86),
+    makePlayer('Jaren Jackson Jr.','Grizzlies','PF',87),makePlayer('Alperen Sengun','Rockets','C',86),
+    makePlayer('Jarrett Allen','Cavaliers','C',86),makePlayer('Myles Turner','Pacers','C',85),
+    makePlayer('Rudy Gobert','Timberwolves','C',86),makePlayer('DeMar DeRozan','Bulls','SF',90),
+    makePlayer('Cade Cunningham','Pistons','PG',85),
+  ],
+  4: [
+    makePlayer('Tyrese Maxey','76ers','PG',90),makePlayer('Fred VanVleet','Rockets','PG',85),
+    makePlayer('Jaden Ivey','Pistons','SG',82),makePlayer('Norman Powell','Clippers','SG',84),
+    makePlayer('Mikal Bridges','Nets','SF',87),makePlayer('Franz Wagner','Magic','SF',87),
+    makePlayer('Trey Murphy III','Pelicans','SF',83),makePlayer('Jalen Johnson','Hawks','PF',85),
+    makePlayer('Lauri Markkanen','Jazz','PF',86),makePlayer('Julius Randle','Knicks','PF',87),
+    makePlayer('Nic Claxton','Nets','C',82),makePlayer('Ivica Zubac','Clippers','C',82),
+    makePlayer('Brook Lopez','Bucks','C',84),makePlayer('Clint Capela','Hawks','C',83),
+    makePlayer('Derrick White','Celtics','PG',84),makePlayer('Herbert Jones','Pelicans','SF',84),
+    makePlayer('Walker Kessler','Jazz','C',81),
+  ],
+  5: [
+    makePlayer('Marcus Smart','Grizzlies','PG',83),makePlayer('Mike Conley','Timberwolves','PG',85),
+    makePlayer('Alex Caruso','Bulls','PG',82),makePlayer('Josh Hart','Knicks','SG',83),
+    makePlayer('Dillon Brooks','Rockets','SG',80),makePlayer('Bruce Brown','Pacers','SG',81),
+    makePlayer('Jaden McDaniels','Timberwolves','SF',82),makePlayer('DeAndre Hunter','Hawks','SF',82),
+    makePlayer('Kyle Kuzma','Wizards','PF',84),makePlayer('Draymond Green','Warriors','PF',84),
+    makePlayer('Robert Williams III','Blazers','C',82),makePlayer('Mitchell Robinson','Knicks','C',81),
+    makePlayer('Isaiah Hartenstein','Thunder','C',81),makePlayer('Jakob Poeltl','Raptors','C',83),
+    makePlayer('Larry Nance Jr.','Hawks','PF',80),makePlayer('Matisse Thybulle','Blazers','SF',78),
+    makePlayer('Bogdan Bogdanovic','Hawks','SG',83),
+  ],
+  6: [
+    makePlayer('Scoot Henderson','Blazers','PG',80),makePlayer('Keyonte George','Jazz','PG',78),
+    makePlayer('Brandon Miller','Hornets','SG',84),makePlayer('Bennedict Mathurin','Pacers','SG',83),
+    makePlayer('Shaedon Sharpe','Blazers','SG',81),makePlayer('Keegan Murray','Kings','SF',83),
+    makePlayer('Ausar Thompson','Pistons','SF',80),makePlayer('Amen Thompson','Rockets','PG',79),
+    makePlayer('Jabari Smith Jr.','Rockets','PF',82),makePlayer('GG Jackson','Grizzlies','PF',78),
+    makePlayer('Dereck Lively II','Mavericks','C',81),makePlayer('Jalen Duren','Pistons','C',81),
+    makePlayer('Onyeka Okongwu','Hawks','C',79),makePlayer('Jaime Jaquez Jr.','Heat','SF',80),
+    makePlayer('Gradey Dick','Raptors','SG',78),makePlayer('Brandin Podziemski','Warriors','PG',80),
+    makePlayer('Jalen Brunson','Knicks','PG',90),
+  ],
+};
+
+var G = null;
+
+function initGame() {
+  var pools = {};
+  for (var b = 1; b <= 6; b++) {
+    var arr = POOLS[b].slice();
+    for (var i = arr.length - 1; i > 0; i--) { var j=Math.floor(Math.random()*(i+1)); var t=arr[i];arr[i]=arr[j];arr[j]=t; }
+    pools[b] = arr;
+  }
+  G = { pools:pools, roster:{1:{},2:{}}, draft:{1:{},2:{}}, posIdx:0, cur:1, phase:'draft', tradeDone:{1:false,2:false}, used:{1:{},2:{}} };
+  document.getElementById('result').classList.remove('on');
+  document.getElementById('tradePanel').classList.remove('on');
+  closeModal(); renderAll();
+}
+
+function renderAll() { renderStatus(); renderRosters(); renderBoxes(); renderTrade(); renderNext(); }
+
+function renderStatus() {
+  var pos = POS[G.posIdx];
+  document.getElementById('sPos').textContent = pos + ' · ' + POSN[pos];
+  var ph = document.getElementById('sPhase'), tu = document.getElementById('sTurn'), title = document.getElementById('secTitle');
+  if (G.phase === 'complete') {
+    ph.textContent = 'Draft Complete'; tu.textContent = 'Final'; tu.className = 'status__turn n';
+    title.textContent = 'All 5 positions drafted';
+    document.getElementById('roster1').classList.remove('active-draft');
+    document.getElementById('roster2').classList.remove('active-draft');
+    return;
+  }
+  if (G.phase === 'draft') {
+    ph.textContent = 'Draft Phase'; tu.textContent = 'Player '+G.cur; tu.className = 'status__turn p'+G.cur;
+    title.textContent = 'Pick a box for ' + pos;
+    document.getElementById('roster'+G.cur).classList.add('active-draft');
+    document.getElementById('roster'+(G.cur===1?2:1)).classList.remove('active-draft');
+  } else {
+    ph.textContent = 'Trade Phase';
+    document.getElementById('roster1').classList.remove('active-draft');
+    document.getElementById('roster2').classList.remove('active-draft');
+    if (G.phase === 'trade_picking') { tu.textContent = 'Trade P'+G.cur; tu.className = 'status__turn p'+G.cur; title.textContent = 'Pick a different box for '+pos; }
+    else if (!G.tradeDone[G.cur]) { tu.textContent = 'P'+G.cur+' Decide'; tu.className = 'status__turn p'+G.cur; title.textContent = 'Keep or trade your '+pos; }
+    else { tu.textContent = 'P'+G.cur+' Ready'; tu.className = 'status__turn p'+G.cur; title.textContent = 'Waiting for opponent'; }
+  }
+}
+
+function renderRosters() {
+  for (var p = 1; p <= 2; p++) {
+    var el = document.getElementById('r'+p);
+    var d = G.draft[p];
+    var html = '';
+    for (var pi = 0; pi < POS.length; pi++) {
+      var pos = POS[pi];
+      var pick = d[pos];
+      if (pick) {
+        var headHtml = pick.pid ? '<img class="slot__head" src="'+headshotUrl(pick.pid)+'" alt="" loading="lazy" onerror="this.classList.add(\'hide\')">' : '';
+        var logoHtml = pick.tid ? '<img class="tlogo" src="'+teamLogoUrl(pick.tid)+'" alt="" onerror="this.style.display=\'none\'">' : '';
+        html += '<div class="slot">'+headHtml+'<span class="slot__pos">'+pos+'</span><span class="slot__name">'+pick.n+'</span><span class="slot__team">'+logoHtml+pick.t+'</span><span class="slot__rating">'+pick.r+'</span></div>';
+      } else {
+        html += '<div class="slot empty"><span class="slot__pos">'+pos+'</span><span>Empty</span></div>';
+      }
+    }
+    el.innerHTML = html;
+    document.getElementById('c'+p).textContent = Object.keys(d).length + ' / 5';
+  }
+}
+
+function renderBoxes() {
+  var grid = document.getElementById('boxes');
+  var pos = POS[G.posIdx];
+  var interact = G.phase === 'draft' || G.phase === 'trade_picking';
+  var html = '';
+  for (var b = 1; b <= 6; b++) {
+    var avail = G.pools[b].filter(function(p){return p.p===pos;});
+    var used = (G.used[G.cur]?.[b]||[]).includes(pos);
+    var off = !interact || avail.length === 0 || used;
+    html += '<div class="box b'+b+(off?' off':'')+'" data-box="'+b+'"><img class="nba-logo" src="https://cdn.nba.com/logos/nba/nba-logoman-75.svg" alt="" onerror="this.style.display=\'none\'"><div class="box__name">Box '+b+'</div><div class="box__remain">'+avail.length+' eligible</div>'+(used?'<div class="box__used">Used</div>':'')+'</div>';
+  }
+  grid.innerHTML = html;
+}
+
+document.getElementById('boxes').addEventListener('click', function(e) {
+  var card = e.target.closest('.box');
+  if (!card || card.classList.contains('off')) return;
+  var b = parseInt(card.dataset.box);
+  if (G.phase === 'draft') handleDraftPick(b);
+  else if (G.phase === 'trade_picking') handleTradePick(b);
+});
+
+function handleDraftPick(boxId) {
+  var pos = POS[G.posIdx];
+  var eligible = G.pools[boxId].filter(function(p){return p.p===pos;});
+  if (!eligible.length) return;
+  var idx = Math.floor(Math.random() * eligible.length);
+  var player = eligible[idx];
+  G.pools[boxId].splice(G.pools[boxId].indexOf(player), 1);
+  G.draft[G.cur][pos] = player;
+  if (!G.used[G.cur][boxId]) G.used[G.cur][boxId] = [];
+  G.used[G.cur][boxId].push(pos);
+  showFlipCard(G.cur, player, pos, boxId, false);
+}
+
+function handleTradePick(boxId) {
+  var pos = POS[G.posIdx];
+  if ((G.used[G.cur][boxId]||[]).includes(pos)) return;
+  var eligible = G.pools[boxId].filter(function(p){return p.p===pos;});
+  if (!eligible.length) return;
+  var idx = Math.floor(Math.random() * eligible.length);
+  var player = eligible[idx];
+  G.pools[boxId].splice(G.pools[boxId].indexOf(player), 1);
+  G.draft[G.cur][pos] = player;
+  if (!G.used[G.cur][boxId]) G.used[G.cur][boxId] = [];
+  G.used[G.cur][boxId].push(pos);
+  G.tradeDone[G.cur] = true; G.phase = 'trade';
+  var other = G.cur === 1 ? 2 : 1;
+  if (!G.tradeDone[other]) G.cur = other;
+  renderAll();
+  showFlipCard(G.cur === other ? other : G.cur, player, pos, boxId, true);
+}
+
+document.getElementById('tradeBtns').addEventListener('click', function(e) {
+  var btn = e.target.closest('.btn');
+  if (!btn) return;
+  if (btn.classList.contains('keep')) doKeep();
+  else if (btn.classList.contains('trd')) doTrade();
+});
+
+function doKeep() {
+  if (G.phase !== 'trade' || G.tradeDone[G.cur]) return;
+  G.tradeDone[G.cur] = true;
+  var other = G.cur === 1 ? 2 : 1;
+  if (!G.tradeDone[other]) G.cur = other;
+  renderAll();
+}
+
+function doTrade() {
+  if (G.phase !== 'trade' || G.tradeDone[G.cur]) return;
+  var pos = POS[G.posIdx];
+  var hasAny = false;
+  for (var b = 1; b <= 6; b++) { if (!(G.used[G.cur][b]||[]).includes(pos) && G.pools[b].some(function(p){return p.p===pos;})) { hasAny = true; break; } }
+  if (!hasAny) { alert('No boxes with eligible players remaining.'); return; }
+  G.phase = 'trade_picking'; renderAll();
+}
+
+function renderTrade() {
+  var panel = document.getElementById('tradePanel');
+  if (G.phase !== 'trade' && G.phase !== 'trade_picking') { panel.classList.remove('on'); return; }
+  panel.classList.add('on');
+  var pos = POS[G.posIdx];
+  var p1 = G.draft[1][pos], p2 = G.draft[2][pos];
+  if (!p1 || !p2) { panel.classList.remove('on'); return; }
+
+  var activePlayer = G.cur;
+  var deciding = !G.tradeDone[activePlayer] && G.phase === 'trade';
+  document.getElementById('tradeTitle').textContent = deciding ? 'Player ' + activePlayer + ' — Keep or trade your ' + pos + '?' : pos + ' Trade Phase';
+  function tcHtml(p, color) {
+    var head = p.pid ? '<img class="tc__head" src="'+headshotUrl(p.pid)+'" alt="" loading="lazy" onerror="this.classList.add(\'hide\')">' : '';
+    var logo = p.tid ? '<img class="tlogo" src="'+teamLogoUrl(p.tid)+'" alt="" onerror="this.style.display=\'none\'">' : '';
+    var isActive = p === (G.cur === 1 ? p1 : p2);
+    var border = deciding && isActive ? 'border-color:'+color+'; box-shadow:0 0 20px rgba('+(G.cur===1?'91,143,255':'255,71,87')+',0.15)' : '';
+    return '<div class="tc" style="'+border+'">'+head+'<div class="tc__label">'+(p===p1?'Player 1':'Player 2')+(isActive && deciding ? ' ← deciding' : '')+'</div><div class="tc__name" style="color:'+color+'">'+p.n+'</div><div class="tc__team">'+logo+p.t+'</div><div class="tc__rating" style="color:'+color+'">'+p.r+'</div></div>';
+  }
+  document.getElementById('tradeCards').innerHTML = tcHtml(p1,'#5b8fff') + tcHtml(p2,'#ff4757');
+  var btns = document.getElementById('tradeBtns');
+  if (G.phase === 'trade_picking') { btns.innerHTML = '<span class="done-msg">Pick a different box</span>'; return; }
+  if (G.tradeDone[G.cur]) { btns.innerHTML = '<span class="done-msg">Confirmed, waiting</span>'; return; }
+  var canTrade = false;
+  for (var b = 1; b <= 6; b++) { if (!(G.used[G.cur][b]||[]).includes(pos) && G.pools[b].some(function(p){return p.p===pos;})) { canTrade = true; break; } }
+  var turnColor = G.cur === 1 ? '#5b8fff' : '#ff4757';
+  var turnName = 'Player ' + G.cur;
+  btns.innerHTML = '<div style="width:100%;margin-bottom:12px;font-size:1rem;font-weight:700;letter-spacing:0.5px;color:'+turnColor+'">▸ ' + turnName + ' — your turn to decide</div><button class="btn keep">Keep</button><button class="btn trd"'+(canTrade?'':' disabled')+'>Trade'+(canTrade?'':' (none)')+'</button>';
+}
+
+function renderNext() {
+  var area = document.getElementById('nextArea');
+  if (G.phase !== 'trade') { area.innerHTML = ''; return; }
+  var pos = POS[G.posIdx];
+  if (!G.draft[1][pos] || !G.draft[2][pos]) { area.innerHTML = ''; return; }
+  if (G.tradeDone[1] && G.tradeDone[2]) {
+    area.innerHTML = '<button class="btn-next" id="btnNext">'+(G.posIdx>=4?'See Results':'Next Position →')+'</button>';
+    document.getElementById('btnNext').onclick = doNext;
+  } else { area.innerHTML = ''; }
+}
+
+function doNext() {
+  var pos = POS[G.posIdx];
+  for (var p = 1; p <= 2; p++) { var pick = G.draft[p][pos]; if (pick) G.roster[p][pos] = pick; }
+  if (G.posIdx >= 4) { G.phase = 'complete'; renderAll(); showFinale(); }
+  else { G.posIdx++; G.cur = 1; G.phase = 'draft'; G.tradeDone = {1:false,2:false}; renderAll(); }
+}
+
+function showFinale() {
+  document.getElementById('result').classList.add('on');
+
+  function calc(p) {
+    var players = POS.map(function(pos){return G.roster[p][pos];}).filter(Boolean);
+    var total = players.reduce(function(s,pl){return s+pl.r;},0);
+    return { total: total, avg: players.length?(total/players.length).toFixed(1):'0', players: players };
+  }
+  var r1 = calc(1), r2 = calc(2);
+  var winner = r1.total > r2.total ? 1 : (r2.total > r1.total ? 2 : 0);
+  var winnerColor = winner === 1 ? '#5b8fff' : '#ff4757';
+  var winnerName = winner === 1 ? 'Player 1' : 'Player 2';
+
+  // Build the reveal screen HTML
+  var html = '<div class="finale-overlay" id="finaleOverlay">';
+
+  // Stage 1: INTRO — countdown text "FINAL SHOWDOWN"
+  html += '<div class="finale-stage" id="finaleStage1"><div class="finale-intro-text"><span class="fi-label">Final Showdown</span><span class="fi-sub">Two teams enter, one leaves</span><span class="fi-tap">Tap to reveal</span></div></div>';
+
+  // Stage 2: SIDE BY SIDE comparison
+  html += '<div class="finale-stage" id="finaleStage2" style="display:none">';
+
+  // Team 1
+  html += '<div class="finale-team ft1"><div class="ft-header"><span class="ft-name" style="color:#5b8fff">Player 1</span><span class="ft-ovr" style="color:#5b8fff">'+r1.total+'</span></div>';
+  for (var i = 0; i < POS.length; i++) {
+    var pl = G.roster[1][POS[i]];
+    if (pl) {
+      var pid = pl.pid || 0;
+      html += '<div class="ft-player"><div class="ft-p-avatar"><img class="ft-head" src="'+headshotUrl(pid)+'" alt="" onerror="this.style.display=\'none\'"><div class="ft-head-fallback" style="display:'+(pid?'none':'flex')+'">?</div></div><div class="ft-p-info"><div class="ft-p-name">'+pl.n+'</div><div class="ft-p-pos">'+POS[i]+' · '+pl.t+'</div></div><div class="ft-p-rating" style="color:#5b8fff">'+pl.r+'</div></div>';
+    }
+  }
+  html += '</div>';
+
+  // VS divider
+  html += '<div class="finale-vs"><span class="vs-text">VS</span></div>';
+
+  // Team 2
+  html += '<div class="finale-team ft2"><div class="ft-header"><span class="ft-name" style="color:#ff4757">Player 2</span><span class="ft-ovr" style="color:#ff4757">'+r2.total+'</span></div>';
+  for (var i = 0; i < POS.length; i++) {
+    var pl = G.roster[2][POS[i]];
+    if (pl) {
+      var pid = pl.pid || 0;
+      html += '<div class="ft-player"><div class="ft-p-avatar"><img class="ft-head" src="'+headshotUrl(pid)+'" alt="" onerror="this.style.display=\'none\'"><div class="ft-head-fallback" style="display:'+(pid?'none':'flex')+'">?</div></div><div class="ft-p-info"><div class="ft-p-name">'+pl.n+'</div><div class="ft-p-pos">'+POS[i]+' · '+pl.t+'</div></div><div class="ft-p-rating" style="color:#ff4757">'+pl.r+'</div></div>';
+    }
+  }
+  html += '</div>';
+
+  // Next button → stage 3
+  html += '<button class="finale-next" id="finaleNext">See the Winner →</button>';
+  html += '</div>';
+
+  // Stage 3: CHAMPION CROWN
+  html += '<div class="finale-stage" id="finaleStage3" style="display:none">';
+  html += '<div class="champion-crown">👑</div>';
+  if (winner === 0) {
+    html += '<div class="champion-title" style="color:var(--accent)">Draw</div><div class="champion-sub">Both teams are evenly matched</div>';
+  } else {
+    html += '<div class="champion-title" style="color:'+winnerColor+'">' + winnerName + ' Wins!</div>';
+    var wAvg = winner === 1 ? r1.avg : r2.avg;
+    html += '<div class="champion-sub">Total Rating: ' + (winner === 1 ? r1.total : r2.total) + ' · Avg ' + wAvg + '</div>';
+    // Show winner's team
+    html += '<div class="champion-roster">';
+    var wPlayers = winner === 1 ? r1.players : r2.players;
+    for (var i = 0; i < wPlayers.length; i++) {
+      var pl = wPlayers[i];
+      html += '<div class="champ-player"><span class="champ-pos">'+POS[i]+'</span><span class="champ-name">'+pl.n+'</span><span class="champ-rating" style="color:'+winnerColor+'">'+pl.r+'</span></div>';
+    }
+    html += '</div>';
+  }
+  html += '<button class="finale-restart" onclick="initGame()">Play Again</button>';
+  html += '</div>';
+
+  html += '</div>'; // finale-overlay
+  document.getElementById('result').innerHTML = html;
+
+  // Stage 1 → Stage 2 transition
+  setTimeout(function(){
+    var s1 = document.getElementById('finaleStage1');
+    if (s1) { s1.style.display = 'none'; }
+    var s2 = document.getElementById('finaleStage2');
+    if (s2) { s2.style.display = 'flex'; s2.style.animation = 'fadeUp 0.6s var(--ease)'; }
+  }, 2500);
+
+  // Stage 2 → Stage 3 — use delegation since button is injected
+  document.addEventListener('click', function finaleListener(e) {
+    if (e.target.id === 'finaleNext') {
+      document.removeEventListener('click', finaleListener);
+      var s2 = document.getElementById('finaleStage2');
+      if (s2) { s2.style.display = 'none'; }
+      var s3 = document.getElementById('finaleStage3');
+      if (s3) { s3.style.display = 'flex'; s3.style.animation = 'championReveal 0.8s var(--ease)'; }
+    }
+  });
+}
+
+// ===== 3D FLIP CARD =====
+var flipCallback = null, autoFlipTimer = null;
+
+function showFlipCard(p, player, pos, boxId, isTrade) {
+  var fc = document.getElementById('flipCard');
+  fc.classList.remove('flipped');
+  document.getElementById('frontLabel').textContent = 'Box '+boxId+(isTrade?' (Trade)':'');
+
+  var stars = player.r>=95?'★★★★★':player.r>=90?'★★★★☆':player.r>=85?'★★★☆☆':'★★☆☆☆';
+  var gold = player.r>=95?'#ffb347':player.r>=90?'#30d158':player.r>=85?'#2d7bff':'#bf5af2';
+  document.getElementById('mLabel').textContent = isTrade?'Trade Acquisition':'Player '+p;
+  document.getElementById('mStars').textContent = stars;
+  document.getElementById('mName').textContent = player.n;
+  document.getElementById('mRating').textContent = player.r;
+  document.getElementById('mRating').style.color = gold;
+  document.getElementById('mRating').style.setProperty('--r-color', gold+'60');
+  document.getElementById('mRating').style.setProperty('--r-glow', gold+'12');
+  document.getElementById('mPos').textContent = pos+' · '+POSN[pos];
+  document.getElementById('mTeamName').textContent = player.t;
+  var teamLogo = document.getElementById('mTeam').querySelector('.tlogo');
+  if (player.tid) { teamLogo.src = teamLogoUrl(player.tid); teamLogo.style.display = ''; }
+  else { teamLogo.style.display = 'none'; }
+  document.getElementById('mBtn').textContent = 'Collect';
+
+  // Headshot
+  var hs = document.getElementById('mHeadshot');
+  if (player.pid) { hs.src = headshotUrl(player.pid); hs.classList.remove('hide'); }
+  else { hs.classList.add('hide'); }
+
+  document.getElementById('modalOverlay').classList.add('on');
+  if (autoFlipTimer) clearTimeout(autoFlipTimer);
+  autoFlipTimer = setTimeout(function(){ fc.classList.add('flipped'); }, 800);
+  flipCallback = isTrade ? function(){closeModal();} : function(){closeModal();advanceAfterPick();};
+}
+
+function closeModal() { if(autoFlipTimer) clearTimeout(autoFlipTimer); document.getElementById('modalOverlay').classList.remove('on'); flipCallback=null; }
+document.getElementById('mBtn').addEventListener('click', function(){ if(flipCallback) flipCallback(); });
+document.getElementById('modalOverlay').addEventListener('click', function(e){ if(e.target===this&&flipCallback) flipCallback(); });
+document.getElementById('cardFront').addEventListener('click', function(){ if(autoFlipTimer) clearTimeout(autoFlipTimer); document.getElementById('flipCard').classList.add('flipped'); });
+
+function advanceAfterPick() {
+  var pos = POS[G.posIdx], p = G.cur;
+  if (G.draft[1][pos] && G.draft[2][pos]) { G.phase='trade'; G.cur=1; G.tradeDone={1:false,2:false}; renderAll(); return; }
+  G.cur = p===1?2:1; renderAll();
+}
+
+initGame();
+</script>
+
+<script src="../nav-bar.js"></script>
+</body>
+</html>
